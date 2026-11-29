@@ -3,38 +3,115 @@
     "name": "垃圾分類小百科",
     "tagline": "拆開來，丟對地方",
     "repo": "https://github.com/b1243006/garbage-wiki",
-    "game": "https://b1243006.github.io/garbage-rag/game/"
+    "game": "https://b1243006.github.io/garbage-rag/game/",
+    "rules_version": "2"
   },
   "bins": [
     {
       "id": "trash",
       "name": "一般垃圾",
-      "where": "垃圾車",
-      "color": "#5b6470"
+      "where": "交給垃圾車",
+      "color": "#5b6470",
+      "desc": "資料寫明要丟一般垃圾，或寫明不可回收、又不屬於其他幾類的東西。",
+      "handover": "依指定的時間、地點交給垃圾車，或投入執行機關設置的一般垃圾貯存設備。",
+      "docs": [
+        "doc_19"
+      ],
+      "words": [
+        "一般垃圾"
+      ],
+      "not_words": [
+        "不可以丟一般垃圾"
+      ]
     },
     {
       "id": "recycle",
       "name": "資源回收",
-      "where": "資源回收車",
-      "color": "#1f6fb2"
+      "where": "交給資源回收車",
+      "color": "#1f6fb2",
+      "desc": "資料寫明可以回收的東西，照寫的方式處理好再交出。",
+      "handover": "依指定的時間、地點交給資源垃圾回收車，或投入資源回收桶（箱、站）。",
+      "docs": [
+        "doc_19"
+      ],
+      "words": [
+        "回收"
+      ],
+      "not_words": [
+        "不可回收",
+        "不能回收",
+        "不能當塑膠回收",
+        "不屬於玻璃回收"
+      ]
     },
     {
       "id": "food",
       "name": "廚餘",
-      "where": "廚餘桶",
-      "color": "#2f7d4f"
+      "where": "倒進廚餘回收桶",
+      "color": "#2f7d4f",
+      "desc": "資料寫明屬於廚餘的東西。",
+      "handover": "先瀝乾水分、挑出雜物，再交付廚餘回收貯存設備，或投入廚餘回收桶（箱、站）。",
+      "docs": [
+        "doc_12",
+        "doc_19"
+      ],
+      "words": [
+        "廚餘"
+      ],
+      "not_words": [
+        "不要倒進廚餘桶"
+      ]
     },
     {
       "id": "special",
       "name": "特殊回收",
-      "where": "交給隨車人員或回收點",
-      "color": "#b8541b"
+      "where": "處理後單獨交出",
+      "color": "#b8541b",
+      "desc": "可以回收，但資料寫明不可以丟一般垃圾，或要特別處理後單獨交付的東西。這是本站自己的分組，不是法規用語。",
+      "handover": "每樣東西的交付方式不同，照各物品頁寫的做。",
+      "docs": [],
+      "words": [
+        "回收",
+        "隨車人員",
+        "不可以丟一般垃圾"
+      ],
+      "not_words": [
+        "不可回收",
+        "不能回收"
+      ]
     },
     {
       "id": "bulky",
       "name": "巨大垃圾",
-      "where": "先聯絡清潔隊預約",
-      "color": "#6a4bb0"
+      "where": "先聯絡清潔隊約時間",
+      "color": "#6a4bb0",
+      "desc": "家具、床墊等體積龐大的東西。",
+      "handover": "先聯絡所在地環保局、清潔隊或受委託的清運單位，約好清運日期和指定地點，再在規定時間排出。",
+      "docs": [
+        "doc_16",
+        "doc_19"
+      ],
+      "words": [
+        "巨大垃圾"
+      ],
+      "not_words": []
+    },
+    {
+      "id": "local",
+      "name": "依當地規定",
+      "where": "先查所在地清潔隊的公告",
+      "color": "#8a6d1d",
+      "desc": "資料只寫「依所在地清潔隊規定」，或寫明各縣市不同的東西。本站不替讀者決定丟哪裡。",
+      "handover": "查所在地環保局或鄉鎮市公所清潔隊的公告，也可以撥環境部資源回收免付費專線 0800-085-717 詢問。",
+      "docs": [
+        "doc_18"
+      ],
+      "words": [
+        "規定",
+        "公告為準",
+        "各縣市不同"
+      ],
+      "not_words": []
     }
   ],
   "categories": [
@@ -69,6 +146,215 @@
     {
       "id": "bulky",
       "name": "大型垃圾"
+    }
+  ],
+  "pages": [
+    {
+      "id": "index",
+      "file": "index.html",
+      "nav": "物品",
+      "name": "首頁",
+      "url": "index.html",
+      "blocks": [
+        {
+          "id": "index-intro",
+          "name": "標題與說明"
+        },
+        {
+          "id": "index-search",
+          "name": "搜尋、去處篩選、分類捷徑"
+        },
+        {
+          "id": "index-list",
+          "name": "依分類排列的物品卡片"
+        },
+        {
+          "id": "index-scenes",
+          "name": "情境入口"
+        }
+      ]
+    },
+    {
+      "id": "item",
+      "file": "item.html",
+      "nav": "",
+      "name": "物品頁",
+      "url": "item.html?id=<物品 id>",
+      "blocks": [
+        {
+          "id": "item-crumb",
+          "name": "目前位置"
+        },
+        {
+          "id": "item-title",
+          "name": "名稱與別名"
+        },
+        {
+          "id": "item-how",
+          "name": "怎麼丟（表格）"
+        },
+        {
+          "id": "item-notes",
+          "name": "大哥說、別這樣丟、各地不同"
+        },
+        {
+          "id": "item-evidence",
+          "name": "資料原文與依據資料"
+        },
+        {
+          "id": "item-related",
+          "name": "所屬情境、同類物品"
+        },
+        {
+          "id": "item-pager",
+          "name": "上一個／回列表／下一個"
+        }
+      ]
+    },
+    {
+      "id": "bin",
+      "file": "bin.html",
+      "nav": "去處",
+      "name": "去處頁",
+      "url": "bin.html?id=<去處代碼>",
+      "list_blocks": [
+        {
+          "id": "bins-intro",
+          "name": "標題與說明"
+        },
+        {
+          "id": "bins-list",
+          "name": "全部去處的卡片"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "bin-crumb",
+          "name": "目前位置"
+        },
+        {
+          "id": "bin-title",
+          "name": "去處名稱與定義"
+        },
+        {
+          "id": "bin-handover",
+          "name": "怎麼交出去"
+        },
+        {
+          "id": "bin-parts",
+          "name": "哪些東西丟這裡（表格）"
+        },
+        {
+          "id": "bin-pager",
+          "name": "上一個／全部去處／下一個"
+        }
+      ]
+    },
+    {
+      "id": "scene",
+      "file": "scene.html",
+      "nav": "情境",
+      "name": "情境頁",
+      "url": "scene.html?id=<情境 id>",
+      "list_blocks": [
+        {
+          "id": "scenes-intro",
+          "name": "標題與說明"
+        },
+        {
+          "id": "scenes-list",
+          "name": "全部情境的卡片"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "scene-crumb",
+          "name": "目前位置"
+        },
+        {
+          "id": "scene-title",
+          "name": "情境名稱與說明"
+        },
+        {
+          "id": "scene-items",
+          "name": "這個情境的物品（表格）"
+        },
+        {
+          "id": "scene-pager",
+          "name": "上一個／全部情境／下一個"
+        }
+      ]
+    },
+    {
+      "id": "quiz",
+      "file": "quiz.html",
+      "nav": "小測驗",
+      "name": "小測驗",
+      "url": "quiz.html?scene=<情境 id>（可省略）",
+      "blocks": [
+        {
+          "id": "quiz-intro",
+          "name": "標題、出題範圍"
+        },
+        {
+          "id": "quiz-card",
+          "name": "題目與作答後的說明"
+        },
+        {
+          "id": "quiz-result",
+          "name": "成績與每題對錯"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "file": "sources.html",
+      "nav": "依據資料",
+      "name": "依據資料頁",
+      "url": "sources.html#<doc id>",
+      "blocks": [
+        {
+          "id": "sources-intro",
+          "name": "標題與說明"
+        },
+        {
+          "id": "sources-list",
+          "name": "每一份依據資料"
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "file": "about.html",
+      "nav": "關於",
+      "name": "關於頁",
+      "url": "about.html",
+      "blocks": [
+        {
+          "id": "about-intro",
+          "name": "標題與說明"
+        },
+        {
+          "id": "about-stats",
+          "name": "統計數字"
+        },
+        {
+          "id": "about-rules",
+          "name": "規則與檢查結果對照"
+        },
+        {
+          "id": "about-pages",
+          "name": "頁面與區塊順序"
+        },
+        {
+          "id": "about-flow",
+          "name": "新增流程與專案檔案"
+        },
+        {
+          "id": "about-agents",
+          "name": "AGENTS.md 全文"
+        }
+      ]
     }
   ]
 }

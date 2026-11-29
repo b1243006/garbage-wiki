@@ -40,12 +40,13 @@
     "level": 3,
     "name": "颱風後大掃除",
     "seconds": 45,
-    "desc": "停電後換下的燈管、用過的瓦斯罐、打破的碗。特殊回收的東西要單獨交給隨車人員。",
+    "desc": "停電後換下的燈管、用過的瓦斯罐、打破的玻璃。有些東西要單獨包好再交出去。",
     "items": [
       "fluorescent-tube",
       "power-bank",
       "gas-canister",
       "ceramic-bowl",
+      "broken-glass",
       "glass-bottle",
       "cardboard-box",
       "styrofoam"
@@ -66,7 +67,63 @@
       "mercury-thermometer",
       "spray-can",
       "cooking-oil",
-      "shampoo-bottle"
+      "shampoo-bottle",
+      "wrapping-paper"
+    ]
+  },
+  {
+    "id": "finals-week",
+    "level": 5,
+    "name": "期末考週",
+    "seconds": 35,
+    "desc": "考完試清書桌：影印紙、舊課本、寫完的原子筆。同樣是紙，有的可以回收，有的不行。",
+    "items": [
+      "copy-paper",
+      "magazine-book",
+      "envelope",
+      "label-sticker",
+      "carbon-paper",
+      "ballpoint-pen",
+      "pencil-case",
+      "laminating-film",
+      "yakult-bottle"
+    ]
+  },
+  {
+    "id": "hotpot-night",
+    "level": 6,
+    "name": "宿舍火鍋夜",
+    "seconds": 30,
+    "desc": "煮完火鍋的桌面：菜葉、貝殼、骨頭和用完的瓦斯罐。廚餘怎麼分、哪些要看當地規定，一次遇到。",
+    "items": [
+      "vegetable-scraps",
+      "seashell",
+      "bones",
+      "fruit-pit",
+      "tea-leaves",
+      "cling-film",
+      "oil-bottle",
+      "glass-cup",
+      "gas-canister"
+    ]
+  },
+  {
+    "id": "moving-out",
+    "level": 7,
+    "name": "學期末搬宿舍",
+    "seconds": 25,
+    "desc": "搬家前把房間清空：舊報紙、紙袋、壞掉的小家電。尖銳的東西要包好，電池不可以丟一般垃圾。",
+    "items": [
+      "newspaper",
+      "paper-bag",
+      "calendar",
+      "tape",
+      "plastic-rope",
+      "plastic-toy",
+      "small-appliance",
+      "mirror",
+      "blade",
+      "button-battery"
     ]
   }
 ]

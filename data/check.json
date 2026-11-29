@@ -1,0 +1,211 @@
+{
+  "date": "2026-11-29",
+  "ok": true,
+  "counts": {
+    "items": 63,
+    "parts": 73,
+    "quotes": 150,
+    "sources": 19,
+    "scenes": 7,
+    "bins": 6,
+    "pages": 7
+  },
+  "rules": [
+    {
+      "id": "R01",
+      "section": "3",
+      "title": "資料檔都在，而且是正確的 JSON",
+      "shown": "每一頁（讀不到會顯示載入失敗）",
+      "checked": 4,
+      "failed": 0
+    },
+    {
+      "id": "R02",
+      "section": "4",
+      "title": "每一筆資料的欄位不多不少",
+      "shown": "各頁面",
+      "checked": 731,
+      "failed": 0
+    },
+    {
+      "id": "R03",
+      "section": "4-1",
+      "title": "id 是英文小寫加連字號，而且不重複",
+      "shown": "網址 item.html?id=…",
+      "checked": 140,
+      "failed": 0
+    },
+    {
+      "id": "R04",
+      "section": "4-1",
+      "title": "物品名稱不重複",
+      "shown": "首頁的物品卡片",
+      "checked": 63,
+      "failed": 0
+    },
+    {
+      "id": "R05",
+      "section": "4-1",
+      "title": "別名不和其他物品的名稱或別名相同",
+      "shown": "首頁搜尋",
+      "checked": 202,
+      "failed": 0
+    },
+    {
+      "id": "R06",
+      "section": "4-3",
+      "title": "分類代碼都在 meta.json 裡",
+      "shown": "首頁的分類分組",
+      "checked": 63,
+      "failed": 0
+    },
+    {
+      "id": "R07",
+      "section": "4-2",
+      "title": "去處代碼都在 meta.json 裡",
+      "shown": "物品頁「丟哪裡」、去處頁",
+      "checked": 73,
+      "failed": 0
+    },
+    {
+      "id": "R08",
+      "section": "5-1",
+      "title": "每個部件都有依據，依據都存在",
+      "shown": "物品頁「依據」欄",
+      "checked": 161,
+      "failed": 0
+    },
+    {
+      "id": "R09",
+      "section": "5-2",
+      "title": "引句逐字出現在所引的資料裡，每份依據至少一句",
+      "shown": "物品頁「資料原文」",
+      "checked": 461,
+      "failed": 0
+    },
+    {
+      "id": "R10",
+      "section": "5-3",
+      "title": "引句裡有代表這個去處的字",
+      "shown": "物品頁「資料原文」",
+      "checked": 146,
+      "failed": 0
+    },
+    {
+      "id": "R11",
+      "section": "5-4",
+      "title": "文字裡的數字都在所引的資料裡找得到",
+      "shown": "物品頁",
+      "checked": 8,
+      "failed": 0
+    },
+    {
+      "id": "R12",
+      "section": "5-5",
+      "title": "「怎麼處理」不寫死縣市名稱",
+      "shown": "物品頁「各地可能不同」",
+      "checked": 73,
+      "failed": 0
+    },
+    {
+      "id": "R13",
+      "section": "4-1",
+      "title": "不拆出去處和做法都一樣的部件",
+      "shown": "物品頁「怎麼丟」表格",
+      "checked": 146,
+      "failed": 0
+    },
+    {
+      "id": "R14",
+      "section": "4-1",
+      "title": "名稱、做法、大哥的話、引句都在字數上限內",
+      "shown": "物品頁",
+      "checked": 412,
+      "failed": 0
+    },
+    {
+      "id": "R15",
+      "section": "5-7",
+      "title": "中文用全形標點，不用 emoji",
+      "shown": "全站文字",
+      "checked": 986,
+      "failed": 0
+    },
+    {
+      "id": "R16",
+      "section": "5-6",
+      "title": "大哥的話和丟錯提醒不用資料沒寫的嚇人字眼",
+      "shown": "物品頁「清潔隊大哥說」",
+      "checked": 126,
+      "failed": 0
+    },
+    {
+      "id": "R17",
+      "section": "4",
+      "title": "日期都寫成 YYYY-MM-DD",
+      "shown": "物品頁「最後更新」",
+      "checked": 82,
+      "failed": 0
+    },
+    {
+      "id": "R18",
+      "section": "4-4",
+      "title": "依據資料的編號連續，而且有 https 來源連結",
+      "shown": "依據資料頁",
+      "checked": 97,
+      "failed": 0
+    },
+    {
+      "id": "R19",
+      "section": "4-5",
+      "title": "情境裡的物品都存在、不重複，關卡編號不重複",
+      "shown": "情境頁",
+      "checked": 150,
+      "failed": 0
+    },
+    {
+      "id": "R20",
+      "section": "4-5",
+      "title": "關卡越後面，垃圾車停的秒數越短",
+      "shown": "情境頁",
+      "checked": 6,
+      "failed": 0
+    },
+    {
+      "id": "R21",
+      "section": "4-2",
+      "title": "每個去處都有說明、交付方式和判斷用的字詞",
+      "shown": "去處頁",
+      "checked": 25,
+      "failed": 0
+    },
+    {
+      "id": "R22",
+      "section": "6",
+      "title": "頁面清單裡的空殼和區塊都存在",
+      "shown": "每一種頁面",
+      "checked": 92,
+      "failed": 0
+    },
+    {
+      "id": "R23",
+      "section": "7",
+      "title": "範本的欄位和規則一致",
+      "shown": "templates/",
+      "checked": 5,
+      "failed": 0
+    },
+    {
+      "id": "R24",
+      "section": "4",
+      "title": "AGENTS.md 有寫到每一個代碼、欄位、頁面、區塊和規則編號",
+      "shown": "關於頁的 AGENTS.md 全文",
+      "checked": 104,
+      "failed": 0
+    }
+  ],
+  "notes": [
+    "還沒被任何物品或去處引用的依據：doc_17",
+    "有 13 句引句帶著「多數、通常、很多縣市、建議、常有」這類限定詞，改寫時不可以寫成絕對（5-4），這一項要人看。"
+  ]
+}
