@@ -84,6 +84,103 @@ function partLabel(it, p) {
   return it.parts.length === 1 ? `「${it.name}」` : `「${it.name}」的「${p.part}」`;
 }
 
+// 網址帶 #錨點 時，內容是資料載入後才畫出來的，瀏覽器不會自己捲過去，要這裡處理
+function jumpToHash() {
+  $$(".target").forEach((e) => e.classList.remove("target"));
+  const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!el) return;
+  try {
+    el.scrollIntoView({ behavior: "instant", block: "start" });
+  } catch (e) {
+    el.scrollIntoView();
+  }
+  el.classList.add("target");
+}
+window.addEventListener("hashchange", jumpToHash);
+
+// ---------- 把 Markdown 排版顯示（只支援 AGENTS.md、CHANGELOG.md 用到的寫法） ----------
+function mdInline(text) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[\s（(：])(https?:\/\/[^\s<）)]+)/g, '$1<a href="$2">$2</a>');
+}
+function renderMarkdown(md) {
+  const lines = md.replace(/\r/g, "").split("\n");
+  const out = [];
+  let i = 0;
+  const isItem = (l) => /^\s*(- |\d+\. )/.test(l);
+  const isOrdered = (l) => /^\s*\d+\. /.test(l);
+  const indent = (l) => l.match(/^\s*/)[0].length;
+  const cells = (row) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => mdInline(c.trim()));
+
+  function list(level) {
+    const ordered = isOrdered(lines[i]);
+    const items = [];
+    while (i < lines.length && isItem(lines[i]) && indent(lines[i]) >= level) {
+      if (indent(lines[i]) > level && items.length) {
+        items[items.length - 1] += list(indent(lines[i])); // 縮排比較深的是上一項的子清單
+        continue;
+      }
+      if (isOrdered(lines[i]) !== ordered) break;
+      let text = lines[i].replace(/^\s*(- |\d+\. )/, "");
+      const box = text.startsWith("[ ] ");
+      if (box) text = text.slice(4);
+      items.push((box ? '<span class="box"></span>' : "") + mdInline(text));
+      i++;
+    }
+    const tag = ordered ? "ol" : "ul";
+    return `<${tag}>${items.map((x) => `<li>${x}</li>`).join("")}</${tag}>`;
+  }
+
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.startsWith("```")) {
+      const code = [];
+      i++;
+      while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
+      i++;
+      out.push(`<pre>${esc(code.join("\n"))}</pre>`);
+    } else if (/^---\s*$/.test(l)) {
+      i++; // 分隔線不畫，章節標題自己有上邊線
+    } else if (/^#{1,3}\s/.test(l)) {
+      const n = l.match(/^#+/)[0].length + 2; // # → h3，## → h4，### → h5（頁面本身已經有 h1、h2）
+      out.push(`<h${n}>${mdInline(l.replace(/^#+\s+/, ""))}</h${n}>`);
+      i++;
+    } else if (/^>\s?/.test(l)) {
+      const q = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) q.push(mdInline(lines[i++].replace(/^>\s?/, "")));
+      out.push(`<blockquote>${q.join("<br>")}</blockquote>`);
+    } else if (l.startsWith("|")) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
+      const head = cells(rows[0]).map((c) => `<th>${c}</th>`).join("");
+      const body = rows.slice(2).map((r) => `<tr>${cells(r).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
+      out.push(`<div class="scroll"><table class="plain"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`);
+    } else if (isItem(l)) {
+      out.push(list(indent(l)));
+    } else if (!l.trim()) {
+      i++;
+    } else {
+      const p = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|>|\||```|---\s*$)/.test(lines[i]) && !isItem(lines[i])) p.push(mdInline(lines[i++]));
+      out.push(`<p>${p.join("<br>")}</p>`);
+    }
+  }
+  return out.join("\n");
+}
+// 讀專案裡的 .md 原始檔。GitHub Pages 會把 .md 轉成網頁，所以線上先讀 GitHub 的原始檔，本機讀同一個資料夾的
+async function loadText(d, name) {
+  const raw = d.meta.site.repo.replace("https://github.com/", "https://raw.githubusercontent.com/") + "/main/" + name;
+  for (const url of location.hostname.endsWith("github.io") ? [raw, name] : [name, raw]) {
+    try {
+      const r = await fetch(url, { cache: "no-cache" });
+      if (r.ok) return await r.text();
+    } catch (e) { /* 換下一個網址 */ }
+  }
+  return null;
+}
+
 function frame(d, page) {
   const nav = d.meta.pages
     .filter((p) => p.nav)
@@ -155,10 +252,6 @@ function pageIndex(d) {
     });
     $("#count").textContent = `共 ${hits.length} 樣`;
     $$("#filters button").forEach((b) => b.classList.toggle("on", b.dataset.bin === bin));
-    const url = new URLSearchParams();
-    if (q.value.trim()) url.set("q", q.value.trim());
-    if (bin) url.set("bin", bin);
-    history.replaceState(null, "", url.toString() ? `?${url}` : location.pathname);
     if (!hits.length) {
       $("#list").innerHTML = `<div class="panel empty">
         <p>找不到「${esc(q.value)}」。這個網站只收錄<a href="sources.html">依據資料</a>有寫到的物品，資料沒寫的不會自己補。</p>
@@ -181,15 +274,26 @@ function pageIndex(d) {
       })
       .join("");
   }
-  q.addEventListener("input", draw);
+  // 讀者搜尋或篩選之後才把條件記進網址（方便分享、重新整理）；一載入就改網址會把 #錨點 弄掉
+  function remember() {
+    const url = new URLSearchParams();
+    if (q.value.trim()) url.set("q", q.value.trim());
+    if (bin) url.set("bin", bin);
+    history.replaceState(null, "", url.toString() ? `?${url}` : location.pathname);
+  }
+  q.addEventListener("input", () => {
+    draw();
+    remember();
+  });
   $("#filters").addEventListener("click", (e) => {
     const btn = e.target.closest("button");
     if (!btn) return;
     bin = btn.dataset.bin;
     draw();
+    remember();
   });
   draw();
-  if (location.hash) $(location.hash)?.scrollIntoView();
+  jumpToHash();
 }
 
 // ---------- 物品頁 ----------
@@ -260,7 +364,7 @@ function pageItem(d) {
     </section>
     <section class="section two" data-block="item-related">
       <div class="panel"><h2>出現在這些情境</h2>
-        ${inScenes ? `<ul class="plain">${inScenes}</ul>` : `<p class="muted">還沒放進任何情境。</p>`}</div>
+        ${inScenes ? `<ul class="plain">${inScenes}</ul>` : `<p class="muted">沒有放在任何情境裡。</p>`}</div>
       <div class="panel"><h2>同類的其他物品</h2><p class="tight">${same || '<span class="muted">目前沒有。</span>'}</p>
         <p class="small muted">最後更新：${esc(it.updated)}・物品代碼 <code>${esc(it.id)}</code></p></div>
     </section>
@@ -498,7 +602,7 @@ function pageSources(d) {
         <div class="small muted">${esc(s.org)}・整理日期 ${esc(s.collected)}</div>
         <p>${esc(s.summary)}</p>
         <div class="small"><b>原始資料</b><ul class="links">${links}</ul></div>
-        <div class="small"><b>引用這份的物品：</b>${users || '<span class="muted">目前沒有</span>'}</div>
+        ${users ? `<div class="small"><b>引用這份的物品：</b>${users}</div>` : ""}
         ${bins ? `<div class="small"><b>引用這份的去處：</b>${bins}</div>` : ""}
       </article>`;
     })
@@ -509,7 +613,7 @@ function pageSources(d) {
       <p class="lead">網站上每一個部分的丟法，都要對應到下面 ${d.sources.length} 份資料裡的原文。這些是公開資料的整理摘要，原始網址列在各篇下面；實際規定以所在地環保局、清潔隊的公告為準。</p>
     </section>
     <section class="section" data-block="sources-list">${list}</section>`;
-  if (location.hash) $(location.hash)?.scrollIntoView();
+  jumpToHash();
 }
 
 // ---------- 關於頁 ----------
@@ -570,9 +674,15 @@ async function pageAbout(d) {
         <p class="small"><a href="${esc(d.meta.site.repo)}">到 GitHub 看原始碼</a></p>
       </div>
     </section>
+    <section class="section" data-block="about-log">
+      <h2>變更紀錄</h2>
+      <p class="muted small tight">每一次新增或修改都記在 <code>CHANGELOG.md</code>，並寫出是照 AGENTS.md 的哪一節做的。新的在最上面。</p>
+      <div class="panel md scrollbox" id="log">讀取中…</div>
+    </section>
     <section class="section" data-block="about-agents">
-      <h2>AGENTS.md 全文</h2>
-      <pre class="rules" id="rules">讀取中…</pre>
+      <h2>專案規則 AGENTS.md 全文</h2>
+      <p class="muted small tight">AI 動手前要先讀完的就是這一份。也可以<a href="${esc(d.meta.site.repo)}/blob/main/AGENTS.md">到 GitHub 看原始檔</a>。</p>
+      <div class="panel md scrollbox tall" id="rules">讀取中…</div>
     </section>`;
 
   try {
@@ -597,18 +707,13 @@ async function pageAbout(d) {
     $("#check-meta").textContent = "讀不到 data/check.json。請在專案資料夾執行 python tools/check.py --report 產生檢查結果。";
   }
 
-  // GitHub Pages 可能把 .md 轉成網頁，所以先讀 GitHub 上的原始檔，失敗再讀同一個資料夾的
-  const raw = d.meta.site.repo.replace("https://github.com/", "https://raw.githubusercontent.com/") + "/main/AGENTS.md";
-  for (const url of location.hostname.endsWith("github.io") ? [raw, "AGENTS.md"] : ["AGENTS.md", raw]) {
-    try {
-      const r = await fetch(url);
-      if (r.ok) {
-        $("#rules").textContent = await r.text();
-        return;
-      }
-    } catch (e) { /* 換下一個網址 */ }
+  for (const [box, name] of [["#log", "CHANGELOG.md"], ["#rules", "AGENTS.md"]]) {
+    const text = await loadText(d, name);
+    $(box).innerHTML =
+      text === null
+        ? `讀不到 ${name}，請直接到 <a href="${esc(d.meta.site.repo)}/blob/main/${name}">GitHub</a> 查看。`
+        : renderMarkdown(text);
   }
-  $("#rules").innerHTML = `讀不到 AGENTS.md，請直接到 <a href="${esc(d.meta.site.repo)}/blob/main/AGENTS.md">GitHub</a> 查看。`;
 }
 
 const PAGES = { index: pageIndex, item: pageItem, bin: pageBin, scene: pageScene, quiz: pageQuiz, sources: pageSources, about: pageAbout };

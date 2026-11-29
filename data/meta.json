@@ -351,6 +351,10 @@
           "name": "新增流程與專案檔案"
         },
         {
+          "id": "about-log",
+          "name": "變更紀錄"
+        },
+        {
           "id": "about-agents",
           "name": "AGENTS.md 全文"
         }

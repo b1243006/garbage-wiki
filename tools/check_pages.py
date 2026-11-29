@@ -14,6 +14,7 @@ tools/check.py 不需要任何套件，一定要跑。
   P3 沒有程式錯誤，也沒有停在「載入中」或「頁面載入失敗」
   P4 小測驗可以從第一題作答到看結果
   P5 頁面上每一個站內連結，都指得到存在的頁面、物品、去處、情境或依據資料
+  P6 網址帶 #錨點 時，畫面會捲到那個位置（首頁的分類、情境入口，依據資料頁的某一份資料）
 會打開：首頁、每一樣物品、每一個去處、每一個情境、小測驗、依據資料、關於頁。
 """
 import functools
@@ -36,6 +37,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 def serve():
     handler = functools.partial(Quiet, directory=str(ROOT))
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    httpd.handle_error = lambda *args: None  # 瀏覽器換頁時中斷的請求不用印出來
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
 
@@ -144,6 +146,17 @@ def main():
                     over = pg.evaluate("document.documentElement.scrollWidth - window.innerWidth")
                     if over > 0:
                         problems.append(f"P2 {where}（結果畫面）：整頁可以橫向捲動，超出 {over}px")
+            # P6：內容是載入後才畫的，要確認帶錨點的網址真的捲得到
+            for url, anchor in (("index.html#cat-kitchen", "cat-kitchen"), ("index.html#scenes", "scenes"), ("sources.html#doc_19", "doc_19")):
+                pg.goto("about:blank")  # 先離開，讓下一行是真的重新載入
+                pg.goto(base + url, wait_until="load")
+                pg.wait_for_function("document.querySelector('[data-block]')")
+                pg.wait_for_timeout(300)
+                top = pg.evaluate("id => { const e = document.getElementById(id); return e ? e.getBoundingClientRect().top : null; }", anchor)
+                height = pg.evaluate("window.innerHeight")
+                if top is None or not (-5 <= top < height) or pg.evaluate("window.scrollY") == 0:
+                    problems.append(f"P6 {label} {url}：沒有捲到 #{anchor}（它離畫面頂端 {top}px）")
+                opened += 1
             ctx.close()
         browser.close()
     httpd.shutdown()
@@ -154,7 +167,7 @@ def main():
         print(f"\n頁面檢查沒有通過：{len(problems)} 個問題。")
         return 1
     inner = sum(1 for h in links if not urllib.parse.urlsplit(h).scheme)
-    print(f"OK：{'、'.join(WIDTHS)}兩種寬度共打開 {opened} 個頁面，區塊順序、橫向捲動、程式錯誤、小測驗作答都通過；"
+    print(f"OK：{'、'.join(WIDTHS)}兩種寬度共打開 {opened} 個頁面，區塊順序、橫向捲動、程式錯誤、小測驗作答、錨點都通過；"
           f"{inner} 個不同的站內連結都指得到東西。")
     return 0
 

@@ -37,7 +37,7 @@ garbage-wiki/                 （repo 根目錄＝GitHub Pages 網站根目錄�
 ├── scene.html                情境頁
 ├── quiz.html                 小測驗
 ├── sources.html              依據資料頁
-├── about.html                關於頁：規則和檢查結果的對照、本檔全文
+├── about.html                關於頁：規則和檢查結果的對照、變更紀錄、本檔全文
 ├── assets/
 │   ├── style.css             全站唯一的樣式檔
 │   └── app.js                全站唯一的程式
@@ -191,10 +191,12 @@ doc_01～doc_18 是第七週 RAG 作業整理的 18 篇資料，和第七週向�
 ### 6-1 共通規定
 
 - 一種頁面一個空殼（`templates/page.template.html`）。`<body data-page="…">` 決定跑 `app.js` 裡 `PAGES` 的哪個函式。
+- 每個空殼和範本之間只能有三個地方不同：`<title>`、description、`data-page`。內容不可以寫在空殼裡（R22）。
 - 每個區塊最外層都帶 `data-block="…"`。名稱和順序以 `meta.json` 的 `pages` 為準，下面 6-2 是同一份內容。
 - 列表和單頁共用一個空殼：網址沒帶 `id` 顯示列表，帶 `id` 顯示單頁。
 - 內頁（物品、去處、情境）最上面要有目前位置，最下面要有「上一個／回列表／下一個」。讀者不需要靠瀏覽器的上一頁。
 - 網址裡的 id 找不到時，顯示「找不到」和回列表的按鈕，不可以整頁空白。
+- 網址帶 `#錨點`（例如 `index.html#cat-paper`、`sources.html#doc_03`）時要捲到那個位置。內容是載入後才畫出來的，所以畫完要呼叫 `jumpToHash()`，而且不可以一載入就改寫網址。
 - 導覽列由 `pages` 裡 `nav` 不是空字串的頁面產生，順序同 `pages`。
 - 頁面上的說明文字要像正式網站，不寫「作業」「測試用」「待補」這類字。
 
@@ -208,7 +210,7 @@ doc_01～doc_18 是第七週 RAG 作業整理的 18 篇資料，和第七週向�
 | 情境頁 | scene.html | `scene.html?id=<情境 id>` | 列表：scenes-intro → scenes-list。單頁：scene-crumb → scene-title → scene-items → scene-pager |
 | 小測驗 | quiz.html | `quiz.html`，可帶 `?scene=<情境 id>` | quiz-intro → quiz-card → quiz-result |
 | 依據資料頁 | sources.html | `sources.html#<doc id>` | sources-intro → sources-list |
-| 關於頁 | about.html | `about.html` | about-intro → about-stats → about-rules → about-pages → about-flow → about-agents |
+| 關於頁 | about.html | `about.html` | about-intro → about-stats → about-rules → about-pages → about-flow → about-log → about-agents |
 
 ### 6-3 幾個區塊的固定內容
 
@@ -216,7 +218,8 @@ doc_01～doc_18 是第七週 RAG 作業整理的 18 篇資料，和第七週向�
 - **item-notes**：固定順序「清潔隊大哥說 → 別這樣丟 → 各地可能不同、要特別注意」；`local_note` 是空的就不顯示第三塊。
 - **item-evidence**：每個部件列出它的引句和出處，下面再列用到的依據資料和原始網址。
 - **quiz-card**：題目從 `items.json` 的部件隨機抽 10 題（指定情境時只抽那個情境的物品），選項固定是全部去處；作答後顯示 `how`、引句和 `brother`。程式裡不可以另外寫題目或答案。
-- **about-rules**：讀 `data/check.json`，列出每一條規則的檢查次數和結果。
+- **about-rules**：讀 `data/check.json`，列出每一條規則的檢查次數和結果。資料在檢查之後改過的話，要顯示提醒，不可以繼續寫全部通過。
+- **about-log**、**about-agents**：分別讀 `CHANGELOG.md` 和本檔，排版後顯示。這兩個檔案只用標題、清單、表格、引言、粗體、程式碼這幾種 Markdown 寫法。
 
 ---
 
@@ -245,10 +248,11 @@ doc_01～doc_18 是第七週 RAG 作業整理的 18 篇資料，和第七週向�
 3. `summary` 只寫原文有的重點，用字貼近原文；自己確認過網址打得開、內容真的這樣寫。
 4. 跑檢查、記 `CHANGELOG.md`，寫清楚這份資料是誰提供或誰同意去查的。
 
-### E. 改版面或樣式
+### E. 改版面、樣式或共用的程式
 - 只改 `assets/style.css`；顏色用檔案開頭的 CSS 變數，去處的顏色由 `meta.json` 決定。
 - 手機寬度 360px 也要正常顯示，整頁不能橫向捲動。
 - 不加框架、打包工具或 npm 套件；外部資源只允許 Google Fonts（Noto Sans TC）。
+- 修 `assets/app.js` 裡共用的行為（導覽列、搜尋、換頁、錨點）也走這一項：不動資料格式，改完跑 `check_pages.py`；沒有 Playwright 的話，七種頁面都要人工看一次。
 
 ### F. 新增一種頁面
 1. 複製 `templates/page.template.html` 到根目錄，改 `<title>`、description 和 `data-page`。
@@ -260,6 +264,8 @@ doc_01～doc_18 是第七週 RAG 作業整理的 18 篇資料，和第七週向�
 7. 記 `CHANGELOG.md`。
 
 實例：`bin.html`（去處頁）和 `quiz.html`（小測驗）就是照這七步加的，見 `CHANGELOG.md` 2026-11-29。
+
+在既有頁面加一個區塊：做第 2、3、5、6、7 步（例：關於頁的 about-log）。漏了第 5 步，R24 會擋下來。
 
 ### G. 修訂規則（加欄位、加去處代碼、改上限）
 規則可以改，但要一次改齊、留下紀錄：
@@ -332,7 +338,7 @@ doc_01～doc_18 是第七週 RAG 作業整理的 18 篇資料，和第七週向�
 | R19 | 情境裡的物品都存在、不重複，關卡編號不重複 | 4-5 |
 | R20 | 關卡越後面，垃圾車停的秒數越短 | 4-5 |
 | R21 | 每個去處都有說明、交付方式和判斷用的字詞 | 4-2 |
-| R22 | 頁面清單裡的空殼和區塊都存在 | 6 |
+| R22 | 頁面清單裡的空殼和區塊都存在，空殼和範本一致 | 6 |
 | R23 | 範本的欄位和規則一致 | 7 |
 | R24 | 本檔有寫到每一個代碼、欄位、頁面、區塊和規則編號 | 4 |
 
@@ -361,3 +367,4 @@ doc_01～doc_18 是第七週 RAG 作業整理的 18 篇資料，和第七週向�
 |---|---|---|---|
 | 1 | 2026-11-10 | 建立。5 種頁面、5 個去處代碼，部件只要求 `docs` | 第一次建站 |
 | 2 | 2026-11-29 | 部件新增 `quotes`；新增去處 `local`；新增 `pages` 頁面清單和第 6 節頁面規格；新增 5-2～5-6、7-F、7-G；`check.py` 改成 24 條有編號的規則，並加上 `test_check.py`、`check_pages.py` | 第 1 版只檢查「有沒有寫依據」，查不出「依據是不是真的這樣寫」。回頭逐條對照原文，34 樣物品裡有 3 樣的去處和資料寫的不一樣，好幾句大哥的話和丟錯提醒多了資料沒寫的內容 |
+| 2.1 | 2026-11-29 | R22 加上「空殼和範本一致」；6-1 補上錨點連結的規定；7-F 補上「在既有頁面加一個區塊」 | 上線後再檢查，發現首頁帶錨點的連結不會捲到定位；規則原本沒寫，頁面檢查也沒查 |

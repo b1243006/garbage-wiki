@@ -40,7 +40,7 @@ RULES = [
     ("R19", "4-5", "情境裡的物品都存在、不重複，關卡編號不重複", "情境頁"),
     ("R20", "4-5", "關卡越後面，垃圾車停的秒數越短", "情境頁"),
     ("R21", "4-2", "每個去處都有說明、交付方式和判斷用的字詞", "去處頁"),
-    ("R22", "6", "頁面清單裡的空殼和區塊都存在", "每一種頁面"),
+    ("R22", "6", "頁面清單裡的空殼和區塊都存在，空殼和範本一致", "每一種頁面"),
     ("R23", "7", "範本的欄位和規則一致", "templates/"),
     ("R24", "4", "AGENTS.md 有寫到每一個代碼、欄位、頁面、區塊和規則編號", "關於頁的 AGENTS.md 全文"),
 ]
@@ -81,6 +81,15 @@ def quote_in(summary, quote):
             return False
         pos = k + len(seg)
     return True
+
+
+def shell_shape(html):
+    """把空殼裡可以改的三個地方（title、description、data-page）和註解拿掉，剩下的應該每一頁都一樣。"""
+    html = re.sub(r"<!--.*?-->\s*", "", html, flags=re.S)
+    html = re.sub(r"<title>.*?</title>", "<title></title>", html)
+    html = re.sub(r'(<meta name="description" content=")[^"]*"', r'\1"', html)
+    html = re.sub(r'data-page="[^"]*"', 'data-page=""', html)
+    return html.strip()
 
 
 class Report:
@@ -335,6 +344,8 @@ def run(root=ROOT):
     app_js = (root / "assets" / "app.js").read_text(encoding="utf-8") if (root / "assets" / "app.js").exists() else ""
     pages = meta.get("pages", [])
     rep.test("R22", bool(pages), "meta.json", "pages 不可以是空的")
+    tpl_path = root / "templates" / "page.template.html"
+    tpl_shape = shell_shape(tpl_path.read_text(encoding="utf-8")) if tpl_path.exists() else None
     for i, pg in enumerate(pages):
         where = f"meta.json pages 第 {i + 1} 筆（{pg.get('id', '?')}）"
         if not keys_ok(rep, where, pg, PAGE_KEYS, optional=("list_blocks",)):
@@ -342,8 +353,11 @@ def run(root=ROOT):
         shell = root / pg["file"]
         rep.test("R22", shell.exists(), where, f"找不到空殼 {pg['file']}")
         if shell.exists():
-            rep.test("R22", f'data-page="{pg["id"]}"' in shell.read_text(encoding="utf-8"), where,
-                     f"{pg['file']} 的 <body> 要寫 data-page=\"{pg['id']}\"")
+            html = shell.read_text(encoding="utf-8")
+            rep.test("R22", f'data-page="{pg["id"]}"' in html, where, f"{pg['file']} 的 <body> 要寫 data-page=\"{pg['id']}\"")
+            if tpl_shape is not None:
+                rep.test("R22", shell_shape(html) == tpl_shape, where,
+                         f"{pg['file']} 和 templates/page.template.html 不一樣；空殼只能改 title、description、data-page")
         rep.test("R22", bool(re.search(rf"\b{re.escape(pg['id'])}\s*:", app_js)), where, f"app.js 的 PAGES 裡沒有 {pg['id']}")
         for blk in list(pg["blocks"]) + list(pg.get("list_blocks", [])):
             ok = isinstance(blk, dict) and set(blk) == {"id", "name"}

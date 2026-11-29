@@ -191,6 +191,11 @@ class Case(unittest.TestCase):
         self.edit("meta", lambda d: d["pages"][1]["blocks"].append({"id": "item-compare", "name": "相似物品比較"}))
         self.broken("R22")
 
+    def test_R22_空殼被加了範本沒有的東西(self):
+        path = self.tmp / "quiz.html"
+        path.write_text(path.read_text(encoding="utf-8").replace("<main", "<div>寫死在頁面裡的內容</div>\n  <main"), encoding="utf-8")
+        self.broken("R22")
+
     def test_R23_範本沒有跟著規則更新(self):
         path = self.tmp / "templates" / "item.template.json"
         t = json.loads(path.read_text(encoding="utf-8"))

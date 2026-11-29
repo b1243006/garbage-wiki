@@ -182,9 +182,9 @@
     {
       "id": "R22",
       "section": "6",
-      "title": "頁面清單裡的空殼和區塊都存在",
+      "title": "頁面清單裡的空殼和區塊都存在，空殼和範本一致",
       "shown": "每一種頁面",
-      "checked": 92,
+      "checked": 101,
       "failed": 0
     },
     {
@@ -200,7 +200,7 @@
       "section": "4",
       "title": "AGENTS.md 有寫到每一個代碼、欄位、頁面、區塊和規則編號",
       "shown": "關於頁的 AGENTS.md 全文",
-      "checked": 104,
+      "checked": 105,
       "failed": 0
     }
   ],
